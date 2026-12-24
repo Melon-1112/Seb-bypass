@@ -1,0 +1,224 @@
+DANH SÁCH CHỨC NĂNG — MENU CHEATSEB / DUCK BYPASS
+=================================================
+Phiên bản đối chiếu : tkmenu.py (giao diện CustomTkinter hiện tại) + HUONG_DAN_SU_DUNG.md
+Ảnh giao diện      : D:\CheatSEB\sebclient\menu_ui\*.png
+Cập nhật           : 19/12/2026
+
+LƯU Ý VỀ CHỨC NĂNG ẨN KHỎI CHỤP MÀN HÌNH
+----------------------------------------
+- Chức năng này KHÔNG bị tắt, không bị sửa: mods.capture_guard mặc định = true.
+- Cửa sổ menu (và cửa sổ chat nổi / popup đáp án) được gắn
+  WDA_EXCLUDEFROMCAPTURE (0x11) nên ảnh chụp / quay màn hình thông thường
+  sẽ thấy vùng đen. WDA được áp lại sau mỗi lần ẩn/hiện và khi BYPASS.
+- Bộ ảnh trong thư mục này được chụp bằng harness _verify/capture_menu_screens.py,
+  dùng cờ test có sẵn SEBUI_ALLOW_CAPTURE=1 (chỉ tác dụng trong tiến trình chụp,
+  không ghi vào config.json, không đổi mặc định của sản phẩm).
+- Kiểm chứng sau khi chụp: python _verify/test_menu_wda_default.py
+  -> 8/8 PASS, kết quả MENU_WDA_DEFAULT_OK.
+- Ảnh chụp dùng cấu hình giả (StubApi) với API key rỗng, không gọi mạng, nên
+  các ô API KEY hiển thị trống và trạng thái ghi "chưa có key nội bộ".
+
+DANH SÁCH ẢNH
+-------------
+- 00_menu_ui_tong_hop.png : ảnh ghép 4 tab (TỔNG QUAN | CHAT | MODEL | PHÍM TẮT)
+- 01_tong_quan.png         : tab TỔNG QUAN
+- 02_chat.png              : tab CHAT
+- 03_model_chatgpt.png     : tab MODEL — phần đầu (ChatGPT)
+- 04_model_gemini.png      : tab MODEL — cuộn tới Gemini
+- 05_model_groq.png        : tab MODEL — cuộn tới Groq
+- 06_model_prompt_ocr.png  : tab MODEL — cuộn cuối (Inject Instruction + OCR & Sniper)
+- 07_phim_tat.png          : tab PHÍM TẮT
+
+Kích thước mỗi ảnh: 450 × 555 px (cửa sổ 360 × 444 px logic ở DPI 125%).
+
+
+1. THANH TIÊU ĐỀ & ĐIỀU HƯỚNG CHUNG
+------------------------------------
+- Logo DuckBypass + chấm trạng thái + dòng trạng thái:
+  "USER · ready" (hoặc "ADMIN · ...", kèm tên desktop nếu khác "Default").
+- Tay nắm "⋮⋮" để kéo menu khi ở dạng cửa sổ nổi; nút "✕" góc phải trên để đóng.
+- 4 tab lớn: TỔNG QUAN | CHAT | MODEL | PHÍM TẮT.
+- Giao diện nền tối "Jet-Black Liquid Glass" (nền OLED đen, viền bạc, bo góc).
+- Luôn nổi trên cùng (topmost); bấm nút / chuyển tab không cướp tiêu điểm
+  (WS_EX_NOACTIVATE) để trang thi không mất focus.
+- Gắn làm cửa sổ con của SEB (WS_CHILD) khi attach; tự trở về cửa sổ độc lập
+  nếu SEB tắt.
+- Đóng ứng dụng: nút "✕" trên header hoặc nút "✕" đỏ trong tab TỔNG QUAN —
+  ghi cờ tkmenu.stop (tkguard không bật lại), ẩn các cửa sổ nổi rồi thoát.
+
+
+2. TAB "TỔNG QUAN"
+------------------
+- Nút lớn "BYPASS":
+  * Arm bộ patcher IL của SEB. Nếu SEB chưa chạy: arm trước để xác minh patch
+    sớm khi SEB khởi động; nếu SEB đang chạy: attach / patch muộn.
+  * Khi đã arm, nút đổi sang "BYPASS · ARMED" (xanh) và chấm trạng thái đổi màu.
+  * Chạy vòng lặp nền 2 giây/lần xoá WDA_EXCLUDEFROMCAPTURE trên mọi cửa sổ SEB
+    (clear_all_wda) để nội dung SEB không bị đen khi chụp/quay.
+  * Tự khôi phục trạng thái arm sau khi desktop SEB bị respawn.
+- Hàng thao tác nhanh:
+  * "Sniper"        : mở lớp phủ kéo chọn vùng màn hình để OCR / AI giải ngay.
+  * "Scrub"         : dọn log / dấu vết phiên (sebpatch.scrub_logs).
+  * "Ẩn menu"       : thu gọn menu ngay; gọi lại bằng phím tắt Ẩn/hiện (Tab+Q).
+  * "✕" (nút đỏ)   : đóng ứng dụng.
+- Nhóm điều khiển:
+  * "Auto đáp án (beta)" : bật/tắt tự động giải đáp án trên màn hình
+    (lưu mods.auto_answer). Kèm pill hiển thị phím tắt hiện tại (Caps+A).
+  * "Xoá cache"          : xoá bộ nhớ đệm đáp án auto trắc nghiệm + tự luận.
+  * "Unlock desktop"     : vô hiệu hoá khoá desktop kiosk của SEB (patch
+    DesktopMonitor trong RAM) để chuyển sang desktop "Default" dùng ứng dụng
+    ngoài (UltraViewer...); tắt để quay lại desktop riêng của SEB.
+    Nhãn gợi ý: "Default ↔ SEB desktop". Lưu mods.unlock_desktop.
+  * "Ẩn trạng thái tra đáp án": khi bật, ẩn bong bóng trạng thái "Đang phân tích…",
+    thông báo lỗi và vòng xoay chờ dưới con trỏ; chỉ hiện bong bóng khi đã có
+    đáp án. Lưu vision.hide_lookup_status.
+  * "Vision" (menu chọn) : kiểu trả lời khi dùng Sniper / Vision:
+      - Auto    : trích xuất văn bản + trả lời ngắn gọn (trắc nghiệm nêu đáp án
+                  và giải thích ngắn; toán/code nêu kết quả kèm bước ngắn; văn bản
+                  thường thì tóm tắt hoặc dịch).
+      - Ngắn    : chỉ đáp án cuối cùng, 1–2 dòng, không giải thích dài.
+      - Dịch    : trích xuất và dịch sang tiếng Việt.
+      - OCR     : chỉ trích xuất văn bản từ ảnh (dùng luôn làm kết quả).
+    Lưu vision.mode.
+  * "Bám con trỏ" (switch): bật để bong bóng đáp án bám theo con trỏ chuột;
+    tắt để ghim tại vị trí thả. Lưu vision.follow_cursor.
+- Khung OCR:
+  * Ô "Tìm trong đề…" : gõ từ khoá để lọc/tô sáng (highlight) văn bản OCR.
+  * Vùng văn bản lớn    : hiển thị nội dung vừa quét OCR, có thanh cuộn.
+- Thanh gợi ý phím tắt dưới cùng: "<Ẩn/hiện> ẩn/hiện · <Sniper> snipe · <Chat> chat"
+  (cập nhật theo phím tắt đang gán).
+
+
+3. TAB "CHAT"
+-------------
+- Tiêu đề "Chat AI" + pill model đang dùng (ví dụ "Gemini · 4 Hydrogen").
+- Nút "Cửa sổ rời": bật/tắt bảng chat nổi thu gọn (cùng chức năng phím Chat,
+  mặc định Ctrl+Alt+C).
+- Dòng trạng thái: "đang nhập · Enter gửi · Esc thoát".
+- Khung lịch sử chat (cuộn được): câu hỏi, câu trả lời, lỗi, thông tin meta
+  được tô màu phân biệt; stream câu trả lời theo thời gian thực.
+- Hàng nhập phía dưới:
+  * Dấu nhắc ">" + ô nhập (placeholder "bấm để nhập…").
+  * Nút "Dừng": ngắt stream câu trả lời ngay lập tức.
+  * Nút "Gửi": gửi câu hỏi (hoặc Enter).
+- Hỗ trợ nhập tiếng Việt / Unicode ngay cả khi cửa sổ ở trạng thái NOACTIVATE
+  (hook bàn phím + bộ dựng chữ Win32 ToUnicodeEx):
+  * Click đặt con trỏ, kéo chuột bôi đen, double-click chọn từ,
+    triple-click chọn cả dòng.
+  * Ctrl+A (chọn hết), Ctrl+C / X / V (copy / cắt / dán),
+    Ctrl+Z / Y (hoàn tác / làm lại), Ctrl+← / → (nhảy theo từ),
+    Ctrl+Backspace (xoá từng từ), ↑ / ↓ (lịch sử câu hỏi đã gửi).
+
+
+4. TAB "MODEL" (một trang cuộn dọc, gồm 5 khối)
+-----------------------------------------------
+4.1. ChatGPT 
+  * 6.3 Astra        * 6.2 Sol     * 6.2 Astra (Mạnh nhất · 272K)      * 6 Luna    (Nhanh · rẻ nhất)
+  * Opus 5.5  (Beta · rất mạnh)       * Sonnet 5    * Fable 5.1 (Beta · mạnh nhất)
+  Khi model quá tải / lỗi mềm từ gateway, hệ thống tự fallback sang model khác.
+- TỐC ĐỘ TRẢ LỜI: Nhanh (low) | Cân bằng | Sâu (high).
+- PIPELINE: Nhanh (OCR→Text) | Auto (OCR→Vision) | Ảnh (Vision trực tiếp).
+- API KEY (key nội bộ, che kín): ô nhập + các nút
+  "Dán & lưu" (lấy key từ clipboard), "Lưu key", "Test", "Xóa".
+  Có dòng hiển thị API endpoint. Bản protected dùng key nhúng sẵn (_secrets,
+  ô bị khoá, hiện "key tích hợp sẵn").
+- Nút "Apply ChatGPT": đặt ChatGPT làm AI chính cho cả Chat lẫn Vision
+  (đổi thành "Đang dùng ChatGPT" khi đang hoạt động).
+
+4.2. Gemini
+.
+- MODEL — 3 thẻ:
+  * 4 Hydrogen (Mạnh nhất · Tự luận)
+  * 3 Flash    (Chuẩn Toán · Ảnh)
+  * 3.6 Flash  (Nhanh · Đa năng)
+  Tự động fallback chuỗi model khi gặp HTTP 429 khi bắn nhiều câu liên tiếp.
+- PIPELINE: Nhanh (OCR→Text) | Auto (OCR→Vision) | Ảnh (Vision trực tiếp).
+- "Google Search grounding": bật để Gemini tự tra Google cho câu hỏi kiến thức
+  thực tế; tắt để giảm độ trễ khi làm toán / code.
+- API KEY: ô nhập + "Dán & lưu", "Lưu key", "Test API", "Xóa", dòng endpoint.
+- Nút "Apply Gemini" + dòng trạng thái (ví dụ "đang dùng Gemini · dán key để lưu").
+  Key có thể được lưu lại trong config.json; cờ đã lưu hiển thị bên dưới.
+
+4.3. Groq
+- Nhãn "Dự phòng" khi không phải AI chính.
+- MODEL — thẻ "GPT-OSS 120B" (Groq · suy luận nhanh).
+- PIPELINE: Nhanh (OCR→Text) | Auto | Ảnh.
+  (Model gpt-oss-120b trên Groq không nhận ảnh trực tiếp nên mặc định đi
+  đường Nhanh: OCR cục bộ rồi gửi chữ.)
+- API KEY: "Dán & lưu", "Lưu key", "Test", "Xóa", dòng endpoint api.groq.com.
+- Nút "Apply Groq". Bản protected nhúng key trong _secrets.
+
+4.4. INJECT INSTRUCTION (Dùng chung cho cả Vision & Chat)
+- 3 tab preset bấm một chạm:
+  1. "1. Chỉ đáp án"  : chỉ xuất đúng đáp án cuối cùng, không giải thích,
+                        không markdown.
+  2. "2. + Giải thích": dòng 1 đáp án, dòng 2 giải thích cực ngắn 1–2 câu.
+  3. "3. Trắc nghiệm" : tối ưu cho bài thi trắc nghiệm — xuất chuẩn mỗi câu
+                        1 dòng "Câu <số>: <chữ cái>. <nội dung ngắn>", bỏ lời
+                        dẫn/markdown, tự suy luận sửa lỗi dấu do OCR.
+- Ô soạn instruction (sửa tay được nội dung).
+- Nút "Inject": áp dụng instruction đang soạn cho cả Vision & Chat.
+- Nút "Mặc định": xoá instruction tuỳ chỉnh, quay về preset mặc định.
+- Dòng trạng thái bên phải: "đã inject: <tên preset>".
+
+4.5. OCR & SNIPER
+- "OCR Engine" (menu chọn): RapidOCR (khuyến nghị, nhanh và chính xác dấu
+  tiếng Việt/toán) hoặc WinRT (OCR tích hợp Windows).
+- "Sniper trong suốt" (switch): bật để lớp phủ kéo chọn vùng mờ/trong suốt hơn,
+  ít lộ trên màn hình; tắt để dùng ảnh đông lạnh (frozen) khi kéo chọn.
+
+
+5. TAB "PHÍM TẮT"
+-----------------
+- Tiêu đề "Phím tắt" + chú thích "Bấm ô phím để đổi" + nút "Mặc định".
+- 3 nhóm, mỗi dòng gồm tên chức năng + ô phím hiện tại + nút "✕" để xoá phím:
+
+  ĐIỀU KHIỂN & SNIPER
+    Ẩn/hiện          : Tab+Q
+    Sniper           : E            (mặc định trong mã nguồn: Ctrl+Alt+Space)
+    Sniper phụ       : PrintScreen
+
+  AUTO & ĐÁP ÁN LƯU
+    Auto đáp án (beta): Caps+A
+    Auto đáp án phụ   : Ctrl+Alt+A
+    Paste đáp án đã lưu : Caps+S
+    Hiện đáp án đã lưu  : Ctrl+Alt+S
+    Gõ đáp án đã lưu    : Ctrl+Alt+V
+
+  CHAT & POPUP
+    Chat       : Ctrl+Alt+C
+    Ẩn đáp án   : Shift+X
+    Copy đáp án : Alt+C
+
+- Cách đổi phím: bấm vào ô phím -> nhấn tổ hợp mới. Esc để huỷ, Backspace để
+  xoá trống. Nút "Mặc định" khôi phục toàn bộ phím mặc định.
+- Ghi chú cuối trang: "Esc huỷ · Backspace xoá · ưu tiên Ctrl/Alt cho Sniper".
+- Toàn bộ phím tắt lưu trong config.json mục "hotkeys"; thanh gợi ý ở tab
+  TỔNG QUAN và pill cạnh Auto đáp án tự cập nhật theo phím mới.
+
+
+6. CỬA SỔ NỔI / POPUP LIÊN QUAN (ngoài menu chính)
+--------------------------------------------------
+- Cửa sổ Chat nổi (nút "Cửa sổ rời" hoặc phím Chat, mặc định Ctrl+Alt+C):
+  bảng chat thu gọn luôn nổi, có nút thu gọn / Snipe, dùng chung phiên chat.
+- Bong bóng đáp án Vision / Sniper: hiện kết quả dưới con trỏ (bám con trỏ hoặc
+  ghim tại vị trí thả); có thể ẩn/hiện bằng "Ẩn đáp án" (Shift+X) và copy bằng
+  "Copy đáp án" (Alt+C).
+- "Paste đáp án đã lưu" (Caps+S): dán đáp án gần nhất trong RAM.
+- "Hiện đáp án đã lưu" (Ctrl+Alt+S): mở lại popup đáp án gần nhất.
+- "Gõ đáp án đã lưu" (Ctrl+Alt+V): giả lập gõ từng ký tự khi web chặn Ctrl+V.
+- Toast đáp án (cấu hình ui.answer_mode = "toast", thời gian ui.toast_ms = 3000).
+- Vòng xoay chờ / spinner khi đang tra đáp án (ẩn nếu bật "Ẩn trạng thái tra đáp án").
+- Popup đáp án tự luận nhiều đoạn: hiện "Đoạn 1/N", Enter để gõ đoạn này,
+  Esc để huỷ; tự chuyển "Đoạn 2/N"… khi gõ xong từng đoạn.
+
+
+GHI CHÚ KỸ THUẬT
+----------------
+- File nguồn giao diện: tkmenu.py (lớp Menu, dựng tab tại _build_main và các hàm
+  _build_chat_page / _build_api_page / _build_groq_page / _build_chatgpt_page /
+  _build_tools_page / _build_hotkey_page).
+- Script chụp ảnh: _verify/capture_menu_screens.py (có thể chạy lại để tạo mới
+  bộ ảnh và ảnh ghép 00_menu_ui_tong_hop.png).
+- Script kiểm tra WDA mặc định: _verify/test_menu_wda_default.py.
+- Tài liệu hướng dẫn chi tiết thêm: HUONG_DAN_SU_DUNG.md.
